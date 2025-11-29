@@ -1,0 +1,353 @@
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+		Ubuntu, Cantarell, sans-serif;
+	width: 400px;
+	background-color: #f5f5f5;
+}
+
+.container {
+	padding: 20px;
+	background-color: white;
+}
+
+h1 {
+	font-size: 20px;
+	color: #333;
+	margin-bottom: 20px;
+	text-align: center;
+}
+
+.section {
+	margin-bottom: 15px;
+}
+
+label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	color: #555;
+	margin-bottom: 5px;
+}
+
+.current-title {
+	padding: 10px;
+	background-color: #f0f0f0;
+	border-radius: 4px;
+	font-size: 14px;
+	color: #333;
+	word-wrap: break-word;
+	min-height: 40px;
+}
+
+#newTitle {
+	width: 100%;
+	padding: 10px;
+	font-size: 14px;
+	border: 2px solid #ddd;
+	border-radius: 4px;
+	transition: border-color 0.3s;
+}
+
+#newTitle:focus {
+	outline: none;
+	border-color: #4caf50;
+}
+
+/* Favicon Selector */
+.favicon-selector {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.current-favicon {
+	font-size: 36px;
+	width: 50px;
+	height: 50px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #f0f0f0;
+	border-radius: 8px;
+	border: 2px solid #ddd;
+}
+
+.btn-emoji-picker {
+	flex: 1;
+	padding: 10px;
+	font-size: 13px;
+	font-weight: 600;
+	background-color: #ff9800;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: background-color 0.3s;
+}
+
+.btn-emoji-picker:hover {
+	background-color: #f57c00;
+}
+
+.btn-clear-favicon {
+	padding: 10px 15px;
+	font-size: 13px;
+	font-weight: 600;
+	background-color: #757575;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: background-color 0.3s;
+}
+
+.btn-clear-favicon:hover {
+	background-color: #616161;
+}
+
+/* Emoji Picker */
+.emoji-picker {
+	max-height: 200px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 5px;
+	padding: 10px;
+	background-color: #fff;
+	border: 2px solid #ddd;
+	border-radius: 8px;
+	margin-top: 10px;
+}
+
+.emoji-picker.hidden {
+	display: none;
+}
+
+.emoji-btn {
+	font-size: 24px;
+	padding: 8px;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.emoji-btn:hover {
+	background-color: #f0f0f0;
+	border-color: #4caf50;
+	transform: scale(1.1);
+}
+
+.buttons {
+	display: flex;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.btn {
+	flex: 1;
+	padding: 10px;
+	font-size: 14px;
+	font-weight: 600;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: all 0.3s;
+}
+
+.btn-primary {
+	background-color: #4caf50;
+	color: white;
+}
+
+.btn-primary:hover {
+	background-color: #45a049;
+}
+
+.btn-secondary {
+	background-color: #757575;
+	color: white;
+}
+
+.btn-secondary:hover {
+	background-color: #616161;
+}
+
+.message {
+	display: none;
+	padding: 10px;
+	margin-top: 15px;
+	border-radius: 4px;
+	font-size: 13px;
+	text-align: center;
+}
+
+.message.success {
+	background-color: #d4edda;
+	color: #155724;
+	border: 1px solid #c3e6cb;
+}
+
+.message.error {
+	background-color: #f8d7da;
+	color: #721c24;
+	border: 1px solid #f5c6cb;
+}
+
+.info {
+	margin-top: 20px;
+	padding-top: 15px;
+	border-top: 1px solid #e0e0e0;
+}
+
+.url-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #777;
+	margin-bottom: 5px;
+}
+
+.current-url {
+	font-size: 12px;
+	color: #999;
+	word-wrap: break-word;
+	line-height: 1.4;
+}
+
+/* Saved Titles Section */
+.saved-titles-section {
+	margin-top: 20px;
+	padding-top: 15px;
+	border-top: 1px solid #e0e0e0;
+}
+
+.saved-titles-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+.saved-titles-header h2 {
+	font-size: 16px;
+	color: #333;
+	margin: 0;
+}
+
+.btn-toggle {
+	padding: 6px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	background-color: #2196f3;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: background-color 0.3s;
+}
+
+.btn-toggle:hover {
+	background-color: #1976d2;
+}
+
+.saved-titles-list {
+	max-height: 300px;
+	overflow-y: auto;
+	margin-top: 10px;
+}
+
+.saved-titles-list.hidden {
+	display: none;
+}
+
+.saved-title-item {
+	padding: 12px;
+	margin-bottom: 10px;
+	background-color: #f9f9f9;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	transition: background-color 0.2s;
+}
+
+.saved-title-item:hover {
+	background-color: #f0f0f0;
+}
+
+.saved-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: #333;
+	margin-bottom: 6px;
+	word-wrap: break-word;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.item-favicon {
+	font-size: 20px;
+	flex-shrink: 0;
+}
+
+.saved-url {
+	font-size: 11px;
+	color: #666;
+	margin-bottom: 8px;
+	word-wrap: break-word;
+	line-height: 1.3;
+}
+
+.saved-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.btn-small {
+	padding: 5px 10px;
+	font-size: 11px;
+	font-weight: 600;
+	border: none;
+	border-radius: 3px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.btn-visit {
+	background-color: #4caf50;
+	color: white;
+}
+
+.btn-visit:hover {
+	background-color: #45a049;
+}
+
+.btn-delete {
+	background-color: #f44336;
+	color: white;
+}
+
+.btn-delete:hover {
+	background-color: #d32f2f;
+}
+
+.no-titles {
+	text-align: center;
+	padding: 20px;
+	color: #999;
+	font-size: 13px;
+}
+
+.error-text {
+	text-align: center;
+	padding: 20px;
+	color: #721c24;
+	font-size: 13px;
+}

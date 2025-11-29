@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Custom Title Changer</title>
+		<link rel="stylesheet" href="popup.css" />
+	</head>
+	<body>
+		<div class="container">
+			<h1>Custom Title Changer</h1>
+
+			<div class="section">
+				<label for="currentTitle">Current Title:</label>
+				<div id="currentTitle" class="current-title"></div>
+			</div>
+
+			<div class="section">
+				<label for="newTitle">New Title:</label>
+				<input type="text" id="newTitle" placeholder="Enter custom title..." />
+			</div>
+
+			<div class="section">
+				<label for="faviconPicker">Favicon (Emoji):</label>
+				<div class="favicon-selector">
+					<div id="currentFavicon" class="current-favicon">🌐</div>
+					<button id="faviconPickerBtn" class="btn-emoji-picker">
+						Choose Emoji
+					</button>
+					<button id="clearFaviconBtn" class="btn-clear-favicon">Clear</button>
+				</div>
+				<div id="emojiPicker" class="emoji-picker hidden"></div>
+			</div>
+
+			<div class="buttons">
+				<button id="saveBtn" class="btn btn-primary">Save Title</button>
+				<button id="resetBtn" class="btn btn-secondary">
+					Reset to Original
+				</button>
+			</div>
+
+			<div id="message" class="message"></div>
+
+			<div class="section info">
+				<p class="url-label">URL:</p>
+				<div id="currentUrl" class="current-url"></div>
+			</div>
+
+			<div class="section saved-titles-section">
+				<div class="saved-titles-header">
+					<h2>Saved Titles</h2>
+					<button id="toggleListBtn" class="btn-toggle">Show List</button>
+				</div>
+				<div id="savedTitlesList" class="saved-titles-list hidden"></div>
+			</div>
+		</div>
+
+		<script src="popup.js"></script>
+	</body>
+</html>
