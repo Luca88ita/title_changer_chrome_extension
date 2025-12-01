@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "Custom Title & Favicon Changer",
-	"version": "1.0.0",
+	"version": "1.2.0",
 	"description": "Change and save custom titles and favicons for web pages",
 	"permissions": ["storage", "activeTab", "tabs", "scripting"],
 	"host_permissions": ["<all_urls>"],

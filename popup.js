@@ -12,11 +12,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 	const faviconPickerBtn = document.getElementById('faviconPickerBtn');
 	const clearFaviconBtn = document.getElementById('clearFaviconBtn');
 	const emojiPickerEl = document.getElementById('emojiPicker');
+	const prefixMatchCheckbox = document.getElementById('prefixMatch');
+	const urlPatternContainer = document.getElementById('urlPatternContainer');
+	const urlPatternInput = document.getElementById('urlPattern');
 
 	let currentTab;
 	let currentUrl;
 	let listVisible = false;
-	let selectedEmoji = '🌐';
+	let selectedEmoji = null; // null means keep original favicon
 
 	// Get current tab
 	try {
@@ -44,12 +47,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 				if (data.favicon) {
 					selectedEmoji = data.favicon;
 					currentFaviconEl.textContent = data.favicon;
+					currentFaviconEl.style.fontSize = ''; // Reset font size for emoji
+				}
+				if (data.matchType === 'prefix') {
+					prefixMatchCheckbox.checked = true;
+					urlPatternContainer.classList.remove('hidden');
+					urlPatternInput.value = data.pattern || data.url;
 				}
 			}
 		});
 	} catch (error) {
 		showMessage('Error loading tab information', 'error');
 	}
+
+	// Toggle URL pattern input visibility
+	prefixMatchCheckbox.addEventListener('change', () => {
+		if (prefixMatchCheckbox.checked) {
+			urlPatternContainer.classList.remove('hidden');
+			// Auto-fill with current URL if empty
+			if (!urlPatternInput.value) {
+				urlPatternInput.value = currentUrl;
+			}
+		} else {
+			urlPatternContainer.classList.add('hidden');
+		}
+	});
 
 	// Initialize emoji picker
 	initEmojiPicker();
@@ -63,14 +85,38 @@ document.addEventListener('DOMContentLoaded', async () => {
 			return;
 		}
 
+		const matchType = prefixMatchCheckbox.checked ? 'prefix' : 'exact';
+		let urlPattern = currentUrl;
+
+		// If prefix match is enabled, validate the pattern
+		if (matchType === 'prefix') {
+			urlPattern = urlPatternInput.value.trim();
+			if (!urlPattern) {
+				showMessage('Please enter a URL pattern', 'error');
+				return;
+			}
+			// Validate that current URL starts with the pattern
+			if (!currentUrl.startsWith(urlPattern)) {
+				const proceed = confirm(
+					"Warning: The current URL does not start with the pattern you entered. This means the title won't apply to the current page. Continue anyway?"
+				);
+				if (!proceed) return;
+			}
+		}
+
 		try {
 			// Save to storage first
 			const storageKey = `data_${currentUrl}`;
 			const dataToSave = {
 				title: newTitle,
-				favicon: selectedEmoji,
 				url: currentUrl,
+				matchType: matchType,
+				pattern: urlPattern, // Store the pattern for matching
 			};
+			// Only include favicon if one is selected
+			if (selectedEmoji !== null) {
+				dataToSave.favicon = selectedEmoji;
+			}
 			await chrome.storage.sync.set({ [storageKey]: dataToSave });
 
 			// Try to inject content script if not already present
@@ -88,11 +134,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 			// Send message to content script to change title and favicon
 			try {
-				await chrome.tabs.sendMessage(currentTab.id, {
+				const message = {
 					action: 'changeTitle',
 					title: newTitle,
-					favicon: selectedEmoji,
-				});
+				};
+				if (selectedEmoji !== null) {
+					message.favicon = selectedEmoji;
+				}
+				await chrome.tabs.sendMessage(currentTab.id, message);
 			} catch (e) {
 				// If still fails, just reload the page to apply the changes
 				await chrome.tabs.reload(currentTab.id);
@@ -121,8 +170,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 			await chrome.tabs.reload(currentTab.id);
 
 			newTitleInput.value = '';
-			selectedEmoji = '🌐';
-			currentFaviconEl.textContent = '🌐';
+			selectedEmoji = null;
+			currentFaviconEl.textContent = '—';
+			currentFaviconEl.style.fontSize = '24px';
 			showMessage('Title and favicon reset to original', 'success');
 
 			// Refresh the saved titles list if it's visible
@@ -179,13 +229,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 				const titleEl = document.createElement('div');
 				titleEl.className = 'saved-title';
-				const favicon = data.favicon || '🌐';
-				titleEl.innerHTML = `<span class="item-favicon">${favicon}</span> ${data.title}`;
-
+				const favicon =
+					data.favicon || '<span style="font-size: 14px;">—</span>';
+				const matchTypeBadge =
+					data.matchType === 'prefix'
+						? '<span class="match-type-badge badge-prefix">PREFIX</span>'
+						: '<span class="match-type-badge badge-exact">EXACT</span>';
+				titleEl.innerHTML = `<span class="item-favicon">${favicon}</span> ${data.title}${matchTypeBadge}`;
 				const urlEl = document.createElement('div');
 				urlEl.className = 'saved-url';
-				urlEl.textContent = data.url;
-
+				// Show pattern for prefix matches, original URL for exact matches
+				if (data.matchType === 'prefix' && data.pattern) {
+					urlEl.innerHTML = `<strong>Pattern:</strong> ${data.pattern}<br><small>Saved from: ${data.url}</small>`;
+				} else {
+					urlEl.textContent = data.url;
+				}
 				const actions = document.createElement('div');
 				actions.className = 'saved-actions';
 
@@ -271,6 +329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 			btn.addEventListener('click', () => {
 				selectedEmoji = emoji;
 				currentFaviconEl.textContent = emoji;
+				currentFaviconEl.style.fontSize = ''; // Reset font size
 				emojiPickerEl.classList.add('hidden');
 			});
 			fragment.appendChild(btn);
@@ -286,8 +345,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 	// Clear favicon button
 	clearFaviconBtn.addEventListener('click', () => {
-		selectedEmoji = '🌐';
-		currentFaviconEl.textContent = '🌐';
+		selectedEmoji = null;
+		currentFaviconEl.textContent = '—'; // Dash to indicate no custom favicon
+		currentFaviconEl.style.fontSize = '24px';
 	});
 
 	// Close emoji picker when clicking outside

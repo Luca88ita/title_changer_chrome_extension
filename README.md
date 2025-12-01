@@ -7,6 +7,8 @@ A Chrome extension that allows you to change both the title and favicon of any w
 - 🎯 Change any page title to your custom text
 - 😀 Set custom emoji favicons from hundreds of options
 - 💾 Automatically saves titles and favicons per URL
+- 🔗 **Custom URL patterns**: Manually specify which part of the URL to match
+- 📊 **Smart priority matching**: More specific patterns automatically override broader ones
 - 🔄 Persists customizations across browser sessions
 - 📋 View and manage all saved customizations in one place
 - ⚡ Works on all websites
@@ -44,8 +46,34 @@ The extension requires icon files in the `icons` folder. Make sure you have:
    - Click the "Choose Emoji" button
    - Select any emoji from the picker (organized by categories)
    - Or click "Clear" to reset to the default 🌐 globe emoji
-5. **Click "Save Title"** to apply and save both customizations
-6. The title and favicon will be automatically applied every time you visit that URL
+5. **(Optional) Enable pattern matching**:
+   - Check the "Apply to URLs matching a pattern" checkbox
+   - A URL pattern input field will appear, auto-filled with the current URL
+   - **Edit the pattern** to specify exactly which part of the URL to match
+   - Example: For a long Firebase URL like:
+     ```
+     https://console.firebase.google.com/u/0/project/myapp/firestore/databases/-default-/data/~2Fusers~2FuserID123
+     ```
+     You can trim it to:
+     ```
+     https://console.firebase.google.com/u/0/project/myapp/firestore/databases/-default-/data/~2Fusers
+     ```
+   - This will apply the title to all user documents, not just the specific one
+6. **Click "Save Title"** to apply and save both customizations
+7. The title and favicon will be automatically applied every time you visit matching URLs
+
+### Priority Matching System
+
+The extension uses a **smart priority system** where more specific patterns override broader ones:
+
+- **Exact matches** always take highest priority
+- Among prefix matches, **longer/more specific patterns** win
+- This allows you to create hierarchical customizations:
+  - Broad: `https://github.com` → "GitHub" 🐙
+  - Specific: `https://github.com/myusername/myrepo` → "My Project" 🚀
+  - More specific: `https://github.com/myusername/myrepo/issues` → "Project Issues" 🐛
+
+You can manually override any broader pattern by creating a more specific one!
 
 ### Viewing Saved Customizations
 
@@ -54,7 +82,9 @@ The extension requires icon files in the `icons` folder. Make sure you have:
 3. See all your saved page customizations with:
    - Custom emoji favicon
    - Custom title
-   - Full URL
+   - Match type badge (PREFIX or EXACT)
+   - **Pattern** (for prefix matches) showing the URL pattern used for matching
+   - Original URL where the customization was created
 4. Use the **"Visit"** button to open any saved page in a new tab
 5. Use the **"Delete"** button to remove individual customizations
 
@@ -90,6 +120,8 @@ title_changer_extension/
 
 1. **Content Script** (`content.js`): Runs on every webpage and:
    - Loads saved custom titles and favicons from Chrome storage
+   - Checks for both exact URL matches and prefix matches
+   - Uses longest-match-first algorithm for priority (more specific patterns win)
    - Applies custom titles to the page
    - Converts emoji to SVG and sets as favicon
    - Monitors for dynamic title changes and reapplies customizations
@@ -98,16 +130,39 @@ title_changer_extension/
    - Display the current page title
    - Input and save new custom titles
    - Select emoji favicons from an organized picker
-   - View list of all saved customizations
+   - Toggle pattern matching mode
+   - **Edit custom URL patterns** to specify exact matching behavior
+   - View list of all saved customizations with match type indicators
    - Visit or delete saved customizations
    - Reset titles and favicons to original
 
 3. **Background Service Worker** (`background.js`):
    - Listens for tab updates
    - Automatically applies saved titles and favicons when pages load
+   - Supports both exact and prefix URL matching with priority system
 
 4. **Storage**: Uses Chrome's `chrome.storage.sync` API to:
-   - Store custom titles and favicons per URL
+   - Store custom titles, favicons, match types, and URL patterns per entry
+   - Sync across devices (if Chrome sync is enabled)
+   - Converts emoji to SVG and sets as favicon
+   - Monitors for dynamic title changes and reapplies customizations
+   
+2. **Popup Interface** (`popup.html`, `popup.js`, `popup.css`): Provides the UI to:
+   - Display the current page title
+   - Input and save new custom titles
+   - Select emoji favicons from an organized picker
+   - Toggle between exact and prefix URL matching
+   - View list of all saved customizations with match type indicators
+   - Visit or delete saved customizations
+   - Reset titles and favicons to original
+
+3. **Background Service Worker** (`background.js`):
+   - Listens for tab updates
+   - Automatically applies saved titles and favicons when pages load
+   - Supports both exact and prefix URL matching
+
+4. **Storage**: Uses Chrome's `chrome.storage.sync` API to:
+   - Store custom titles, favicons, and match types per URL
    - Sync across devices (if Chrome sync is enabled)
 
 ## Permissions
@@ -124,6 +179,8 @@ The extension requires the following permissions:
 - **Manifest Version**: 3 (latest Chrome extension standard)
 - **Storage**: Chrome Sync Storage (syncs across devices)
 - **Favicon Method**: Converts emoji to SVG data URLs for universal browser support
+- **URL Matching**: Supports exact matching and custom prefix patterns with longest-match-first priority
+- **Match Priority**: Exact > Longer prefix > Shorter prefix (most specific wins)
 - **Compatibility**: Chrome, Edge, and other Chromium-based browsers
 - **Emoji Support**: Hundreds of emojis organized by category (smileys, hearts, nature, food, sports, etc.)
 
@@ -167,6 +224,17 @@ Feel free to submit issues, fork the repository, and create pull requests for an
 
 ## Version History
 
+- **1.2.0** (Current)
+  - ✨ **NEW**: Custom URL pattern input - manually specify which part of the URL to match
+  - ✨ **NEW**: Smart priority matching system - longer/more specific patterns automatically override broader ones
+  - Improved pattern display in saved customizations list
+  - Enhanced URL validation and warning system
+  
+- **1.1.0**
+  - ✨ **NEW**: Prefix matching support - apply customizations to all URLs starting with a specific URL
+  - Added match type indicators (PREFIX/EXACT) in saved customizations list
+  - Improved URL matching logic for better flexibility
+  
 - **1.0.0** (Initial Release)
   - Custom title changing with emoji favicon support
   - Persistent storage per URL

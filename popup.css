@@ -59,6 +59,90 @@ label {
 	border-color: #4caf50;
 }
 
+/* Prefix Match Checkbox */
+.prefix-match-container {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+#prefixMatch {
+	width: 16px;
+	height: 16px;
+	cursor: pointer;
+}
+
+.checkbox-label {
+	font-size: 13px;
+	font-weight: normal;
+	color: #666;
+	cursor: pointer;
+	margin-bottom: 0;
+}
+
+.match-type-badge {
+	display: inline-block;
+	padding: 2px 6px;
+	font-size: 10px;
+	font-weight: 600;
+	border-radius: 3px;
+	margin-left: 6px;
+}
+
+.badge-prefix {
+	background-color: #2196f3;
+	color: white;
+}
+
+.badge-exact {
+	background-color: #757575;
+	color: white;
+}
+
+/* URL Pattern Container */
+.url-pattern-container {
+	margin-top: 12px;
+	padding: 12px;
+	background-color: #f9f9f9;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+}
+
+.url-pattern-container.hidden {
+	display: none;
+}
+
+.url-pattern-container label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #555;
+	margin-bottom: 6px;
+}
+
+#urlPattern {
+	width: 100%;
+	padding: 8px;
+	font-size: 13px;
+	border: 2px solid #ddd;
+	border-radius: 4px;
+	transition: border-color 0.3s;
+	font-family: monospace;
+}
+
+#urlPattern:focus {
+	outline: none;
+	border-color: #2196f3;
+}
+
+.pattern-help {
+	font-size: 11px;
+	color: #666;
+	margin-top: 6px;
+	margin-bottom: 0;
+	font-style: italic;
+}
+
 /* Favicon Selector */
 .favicon-selector {
 	display: flex;

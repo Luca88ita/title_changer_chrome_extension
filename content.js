@@ -29,16 +29,44 @@
 		document.head.appendChild(link);
 	}
 
-	// Load saved data for this URL
-	const storageKey = `data_${currentUrl}`;
-	chrome.storage.sync.get([storageKey], (result) => {
-		if (result[storageKey]) {
-			const data = result[storageKey];
-			if (data.title) {
-				setCustomTitle(data.title);
+	// Load saved data for this URL (check both exact and prefix matches)
+	chrome.storage.sync.get(null, (result) => {
+		let matchedData = null;
+
+		// First check for exact match
+		const exactKey = `data_${currentUrl}`;
+		if (result[exactKey] && result[exactKey].matchType === 'exact') {
+			matchedData = result[exactKey];
+		}
+
+		// If no exact match, check for prefix matches
+		// Sort by pattern length (longest first) to prioritize more specific patterns
+		if (!matchedData) {
+			const prefixMatches = [];
+			for (const key in result) {
+				if (key.startsWith('data_') && result[key].matchType === 'prefix') {
+					const pattern = result[key].pattern || result[key].url;
+					if (currentUrl.startsWith(pattern)) {
+						prefixMatches.push({
+							data: result[key],
+							patternLength: pattern.length,
+						});
+					}
+				}
 			}
-			if (data.favicon) {
-				setCustomFavicon(data.favicon);
+			// Sort by pattern length descending (longest/most specific first)
+			if (prefixMatches.length > 0) {
+				prefixMatches.sort((a, b) => b.patternLength - a.patternLength);
+				matchedData = prefixMatches[0].data;
+			}
+		}
+
+		if (matchedData) {
+			if (matchedData.title) {
+				setCustomTitle(matchedData.title);
+			}
+			if (matchedData.favicon) {
+				setCustomFavicon(matchedData.favicon);
 			}
 		}
 	});
@@ -58,12 +86,43 @@
 
 	// Monitor for dynamic title changes and reapply custom title
 	const observer = new MutationObserver(() => {
-		chrome.storage.sync.get([storageKey], (result) => {
-			if (result[storageKey]) {
-				const data = result[storageKey];
-				if (data.title && document.title !== data.title) {
-					setCustomTitle(data.title);
+		chrome.storage.sync.get(null, (result) => {
+			let matchedData = null;
+
+			// First check for exact match
+			const exactKey = `data_${currentUrl}`;
+			if (result[exactKey] && result[exactKey].matchType === 'exact') {
+				matchedData = result[exactKey];
+			}
+
+			// If no exact match, check for prefix matches
+			// Sort by pattern length (longest first) to prioritize more specific patterns
+			if (!matchedData) {
+				const prefixMatches = [];
+				for (const key in result) {
+					if (key.startsWith('data_') && result[key].matchType === 'prefix') {
+						const pattern = result[key].pattern || result[key].url;
+						if (currentUrl.startsWith(pattern)) {
+							prefixMatches.push({
+								data: result[key],
+								patternLength: pattern.length,
+							});
+						}
+					}
 				}
+				// Sort by pattern length descending (longest/most specific first)
+				if (prefixMatches.length > 0) {
+					prefixMatches.sort((a, b) => b.patternLength - a.patternLength);
+					matchedData = prefixMatches[0].data;
+				}
+			}
+
+			if (
+				matchedData &&
+				matchedData.title &&
+				document.title !== matchedData.title
+			) {
+				setCustomTitle(matchedData.title);
 			}
 		});
 	});

@@ -18,12 +18,35 @@
 			<div class="section">
 				<label for="newTitle">New Title:</label>
 				<input type="text" id="newTitle" placeholder="Enter custom title..." />
+				<div class="prefix-match-container">
+					<input type="checkbox" id="prefixMatch" />
+					<label for="prefixMatch" class="checkbox-label"
+						>Apply to URLs matching a pattern</label
+					>
+				</div>
+				<div id="urlPatternContainer" class="url-pattern-container hidden">
+					<label for="urlPattern">URL Pattern:</label>
+					<input
+						type="text"
+						id="urlPattern"
+						placeholder="Enter URL pattern..."
+					/>
+					<p class="pattern-help">
+						The title will apply to all URLs starting with this pattern
+					</p>
+				</div>
 			</div>
 
 			<div class="section">
 				<label for="faviconPicker">Favicon (Emoji):</label>
 				<div class="favicon-selector">
-					<div id="currentFavicon" class="current-favicon">🌐</div>
+					<div
+						id="currentFavicon"
+						class="current-favicon"
+						style="font-size: 24px"
+					>
+						—
+					</div>
 					<button id="faviconPickerBtn" class="btn-emoji-picker">
 						Choose Emoji
 					</button>
